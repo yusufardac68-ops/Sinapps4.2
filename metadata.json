@@ -1,0 +1,5 @@
+{
+  "name": "SİNAPPS - ADHD Smart Assistant",
+  "description": "A mobile-first web application designed as a smart assistant for individuals with ADHD, helping manage routines, tasks, medications, and focus. This app is a conversion of a static HTML/JS project into a dynamic, modern Angular application.",
+  "requestFramePermissions": []
+}

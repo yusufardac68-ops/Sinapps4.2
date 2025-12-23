@@ -1,0 +1,389 @@
+<div id="app-container" class="flex flex-col h-full w-full bg-slate-900 text-gray-100 relative">
+
+    <!-- Header -->
+    <header class="flex-shrink-0 glass-header pt-safe-top z-20">
+        <div class="flex items-center justify-between px-4 py-3">
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shadow-lg overflow-hidden">
+                        <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                            <defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" /><stop offset="100%" style="stop-color:#a855f7;stop-opacity:1" /></linearGradient></defs>
+                            <path d="M70 30 C 70 30 30 30 30 50 C 30 70 70 70 70 70 L 30 90" stroke="url(#logoGrad)" stroke-width="8" fill="none" stroke-linecap="round" />
+                            <circle cx="70" cy="30" r="6" fill="#a855f7" /><circle cx="30" cy="90" r="6" fill="#3b82f6" />
+                        </svg>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-white leading-tight tracking-wide font-sans">SİNAPPS</h1>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <div class="text-[10px] text-amber-400 font-bold"><span>{{ userXP }}</span> XP</div>
+                        <div class="w-20 h-1 bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-500" [style.width.%]="headerXpProgress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @if(showPwaButton()){
+            <button (click)="installPWA()" class="text-xs bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full font-semibold border border-blue-500/30 active:bg-blue-500 active:text-white transition">Yükle</button>
+            }
+        </div>
+
+        <nav class="px-4 pb-2 overflow-x-auto hide-scrollbar flex justify-between gap-2">
+            <button (click)="setView('homepage-view')" [class.active]="activeView() === 'homepage-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">🏠</button>
+            <button (click)="setView('adhd-view')" [class.active]="activeView() === 'adhd-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">🧠</button>
+            <button (click)="setView('routines-view')" [class.active]="activeView() === 'routines-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">🔄</button>
+            <button (click)="setView('sleep-view')" [class.active]="activeView() === 'sleep-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">😴</button>
+            <button (click)="setView('store-view')" [class.active]="activeView() === 'store-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">🛒</button>
+            <button (click)="setView('global-calendar-view')" [class.active]="activeView() === 'global-calendar-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">🗓️</button>
+            <button (click)="setView('archive-view')" [class.active]="activeView() === 'archive-view'" class="nav-pill flex-1 py-3 min-w-[3rem] rounded-2xl bg-slate-800/50 text-gray-400 text-xl border border-white/5 flex items-center justify-center">🗄️</button>
+        </nav>
+    </header>
+
+    <main class="flex-grow overflow-y-auto p-4 pb-32 hide-scrollbar relative z-10 pb-safe-bottom">
+
+        @if (activeView() === 'homepage-view') {
+        <div class="space-y-5">
+            <div class="current-routine-card rounded-2xl p-5 text-white relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-3 opacity-20"><svg width="60" height="60" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zm0-2a8 8 0 100-16 8 8 0 000 16zm1-8h4v2h-6V7h2v5z" /></svg></div>
+                <p class="text-blue-100 text-xs font-bold uppercase tracking-wider mb-1">Şu Anki Odak</p>
+                <h2 class="text-2xl font-bold mb-1">Müsait Zaman</h2>
+                <p class="text-sm text-blue-100 opacity-90 mb-4">Bir sonraki rutin bekleniyor...</p>
+            </div>
+            <div class="glass-card p-4 rounded-2xl border border-teal-500/20">
+                <div class="flex items-center gap-2 mb-3"><span class="text-xl">💊</span>
+                    <h3 class="text-md font-bold text-teal-300">İlaç Takibi</h3>
+                </div>
+                <div class="grid grid-cols-1 gap-3">
+                    @for(med of ['Concerta', 'Depreks']; track med) {
+                    @let record = getMedicationRecord(med);
+                    <div class="bg-slate-900/60 p-3 rounded-xl flex items-center justify-between border border-slate-700">
+                        <div>
+                            <span class="block text-sm font-bold text-white">{{ med }}</span>
+                            <select #doseSelect [value]="record?.dosage || (med === 'Concerta' ? '36mg' : '20mg')" [disabled]="!!record" class="text-[10px] bg-slate-800 text-gray-300 rounded border-none mt-1 outline-none">
+                                @if(med === 'Concerta') {
+                                <option value="36mg">36mg</option>
+                                <option value="54mg">54mg</option>
+                                } @else {
+                                <option value="20mg">20mg</option>
+                                <option value="40mg">40mg</option>
+                                }
+                            </select>
+                        </div>
+                        @if(record) {
+                        <div class="flex items-center gap-2">
+                            <span [class]="record.status === 'taken' ? 'text-teal-400' : 'text-red-400'" class="text-xs font-bold flex items-center gap-1">{{ record.status === 'taken' ? '✅ Alındı' : '❌ İçilmedi' }} ({{record.dosage}})</span>
+                            <button (click)="delDoc('medicationHistory', record.id)" class="text-xs text-gray-500 hover:text-red-400 underline">Geri Al</button>
+                        </div>
+                        } @else {
+                        <div class="flex gap-1 items-center">
+                            <button (click)="takeMed(med, 'taken', doseSelect.value)" class="bg-teal-600/20 text-teal-400 active:bg-teal-600 active:text-white px-3 py-2 rounded-lg text-xs font-bold transition">İçtim</button>
+                            <button (click)="takeMed(med, 'skipped', doseSelect.value)" class="bg-red-600/20 text-red-400 active:bg-red-600 active:text-white px-3 py-2 rounded-lg text-xs font-bold transition">İçmedim</button>
+                        </div>
+                        }
+                    </div>
+                    }
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 h-64">
+                <div class="glass-card rounded-2xl flex flex-col h-full overflow-hidden">
+                    <div class="p-3 border-b border-white/10 flex justify-between items-center bg-slate-800/40">
+                        <h3 class="font-bold text-sm text-emerald-400">Yapılacaklar</h3>
+                        <button (click)="openModal('tpl-add-todo')" class="text-xs bg-emerald-500/20 text-emerald-400 px-2 py-1 rounded active:bg-emerald-500/30">+</button>
+                    </div>
+                    <div class="flex-grow overflow-y-auto p-2 space-y-2 text-sm">
+                        @for(todo of incompleteTodos; track todo.id) {
+                        <div class="bg-slate-900/50 p-2 rounded flex justify-between items-center list-item"><span class="truncate text-xs">{{todo.name}}</span>
+                            <div class="flex gap-1"><button (click)="doTodo(todo.id)" class="text-emerald-500 hover:text-white px-1">✔</button><button (click)="delDoc('todos', todo.id)" class="text-gray-600 hover:text-red-500 px-1 text-xs">🗑️</button></div>
+                        </div>
+                        } @empty {
+                        <div class="text-xs text-gray-500 text-center mt-4">Boş</div>
+                        }
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl flex flex-col h-full overflow-hidden">
+                    <div class="p-3 border-b border-white/10 flex justify-between items-center bg-slate-800/40">
+                        <h3 class="font-bold text-sm text-pink-400">Görevler</h3>
+                        <button (click)="openModal('tpl-add-task')" class="text-xs bg-pink-500/20 text-pink-400 px-2 py-1 rounded active:bg-pink-500/30">+</button>
+                    </div>
+                    <div class="flex-grow overflow-y-auto p-2 space-y-2 text-sm">
+                        @for(task of activeTasks; track task.id) {
+                        <div class="bg-slate-900/50 p-2 rounded border-l-2 border-pink-500 mb-1 list-item flex justify-between items-start">
+                            <div>
+                                <div class="font-bold truncate text-xs">{{task.name}}</div>
+                                <div class="text-[9px] text-gray-400">{{task.startDate || task.dueDate}}</div>
+                            </div>
+                            <div class="flex flex-col gap-1"><button (click)="completeTask(task.id)" class="text-emerald-500 hover:text-white px-1">✔</button><button (click)="delDoc('tasks', task.id)" class="text-gray-600 hover:text-red-500 text-xs">🗑️</button></div>
+                        </div>
+                        } @empty {
+                        <div class="text-xs text-gray-500 text-center mt-4">Boş</div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl mt-4">
+                <div class="flex items-center gap-2 mb-2"><span class="text-xl">✍️</span>
+                    <h3 class="text-lg font-bold text-white">Günlük & Hisler</h3>
+                </div>
+                <p class="text-xs text-gray-400 mb-2">Bugün nasıl hissettin? Zihnini boşalt.</p>
+                <textarea [(ngModel)]="dailyJournalInput" class="w-full bg-slate-900/60 border border-slate-700 rounded-xl p-3 text-white text-sm focus:border-blue-500 outline-none transition resize-none h-24 mb-2" placeholder="Sevgili günlük..."></textarea>
+                <div class="flex justify-end"><button (click)="saveJournal()" class="bg-blue-600/80 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-blue-600 transition">Kaydet</button></div>
+            </div>
+        </div>
+        }
+
+        @if(activeView() === 'adhd-view') {
+        <div class="space-y-5">
+            <div class="glass-card p-5 rounded-2xl text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 to-red-500"></div>
+                <h3 class="text-lg font-bold text-white mb-4">Pomodoro (+50 XP)</h3>
+                <div class="flex justify-center mb-6">
+                    <div class="relative w-32 h-32 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="64" cy="64" r="60" stroke="currentColor" stroke-width="6" fill="transparent" class="text-slate-700" />
+                            <circle cx="64" cy="64" r="60" stroke="currentColor" stroke-width="6" fill="transparent" class="text-orange-500 progress-ring__circle" stroke-dasharray="377" [style.stroke-dashoffset]="focusCircleOffset" stroke-linecap="round" /></svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-2xl font-bold text-white font-mono">{{ formatTime(focusLeft()) }}</span><span class="text-[10px] text-gray-400 uppercase tracking-widest mt-1">{{ focusModeName() }}</span></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 mb-4"><button (click)="setTimer(25, 'Odak')" class="bg-slate-700 active:bg-slate-600 text-white py-3 rounded-lg text-xs font-bold">25dk</button><button (click)="setTimer(5, 'Kısa Mola')" class="bg-slate-700 active:bg-slate-600 text-white py-3 rounded-lg text-xs font-bold">5dk</button><button (click)="setTimer(15, 'Uzun Mola')" class="bg-slate-700 active:bg-slate-600 text-white py-3 rounded-lg text-xs font-bold">15dk</button></div><button (click)="toggleFocusTimer()" [class]="isFocusRunning() ? 'bg-red-600' : 'bg-orange-600'" class="w-full active:opacity-90 text-white py-4 rounded-xl font-bold shadow-lg transition touch-manipulation">{{ isFocusRunning() ? 'DURAKLAT' : 'BAŞLAT' }}</button>
+            </div>
+            <div class="glass-card p-4 rounded-2xl border border-indigo-500/20">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2"><span class="text-xl">🏆</span>
+                        <h3 class="text-md font-bold text-indigo-300">XP Kazan</h3>
+                    </div><button (click)="openModal('tpl-add-habit')" class="text-xs bg-indigo-600/30 text-indigo-300 px-3 py-1 rounded-full border border-indigo-500/30">+ Ekle</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    @for(habit of store().habits; track habit.id) {
+                    @let done = getHabitRecordForToday(habit.id);
+                    @if(done) {
+                    <div class="bg-indigo-900/30 p-3 rounded-xl border border-indigo-500/50 flex justify-between items-center opacity-50"><span class="text-xs font-bold text-white">{{habit.name}}</span><span class="text-emerald-400 text-xs">✅</span></div>
+                    } @else {
+                    <div class="bg-slate-800 p-3 rounded-xl border border-white/5 flex justify-between items-center group">
+                        <div class="flex flex-col"><span class="text-xs font-bold text-white">{{habit.name}}</span><span class="text-[10px] text-amber-400">+{{habit.xp}} XP</span></div><button (click)="checkHabit(habit.id, habit.xp)" class="bg-indigo-600 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-indigo-500 transition">+</button>
+                    </div>
+                    }
+                    }
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl">
+                <div class="flex items-center gap-2 mb-3"><span class="text-xl">🧠</span>
+                    <h3 class="text-lg font-bold text-white">Beyin Çöplüğü</h3>
+                </div>
+                <form (submit)="handleAddBrainDump($event)" class="flex gap-2 mb-4"><input type="text" name="thought" class="flex-grow bg-slate-900 border border-slate-700 rounded-xl p-3 text-white text-sm" placeholder="Fikir, görev..." required><button type="submit" class="bg-blue-600 text-white px-4 rounded-xl font-bold text-xl">+</button></form>
+                <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    @for(item of store().brainDump; track item.id) {
+                    <div class="bg-slate-900/50 p-3 rounded-xl flex justify-between items-center group list-item"><span class="text-sm text-gray-200">{{item.text}}</span><button (click)="delDoc('brainDump', item.id)" class="text-gray-500 hover:text-red-400 opacity-50 group-hover:opacity-100">×</button></div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        @if(activeView() === 'routines-view') {
+        <div class="space-y-4">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-bold text-white">Rutinler</h2><button (click)="openModal('tpl-add-routine')" class="bg-purple-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg shadow-purple-600/30">+ Ekle</button>
+            </div>
+        </div>
+        }
+
+        @if(activeView() === 'sleep-view') {
+        <div class="space-y-5">
+            <div class="glass-card p-5 rounded-2xl border border-blue-400/20">
+                <div class="flex items-center gap-2 mb-4"><span class="text-2xl">😴</span>
+                    <h3 class="text-xl font-bold text-white">Uyku Takibi</h3>
+                </div>
+                <form (submit)="handleSleepSubmit($event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="text-xs text-gray-400 block mb-1">Yatış Saati (Dün)</label><input type="time" name="bedtime" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" required></div>
+                        <div><label class="text-xs text-gray-400 block mb-1">Kalkış Saati</label><input type="time" name="waketime" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" required></div>
+                    </div><button type="submit" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold shadow-lg">Kaydet & Hesapla</button>
+                </form>
+            </div>
+            <div class="glass-card p-4 rounded-2xl">
+                <h3 class="text-sm font-bold text-gray-400 mb-3 border-b border-gray-700 pb-2">Geçmiş Uykular</h3>
+                <div class="space-y-2">
+                    @for(sleep of sortedSleepHistory; track sleep.id) {
+                    <div class="bg-slate-900/50 p-3 rounded-xl flex justify-between items-center list-item">
+                        <div><span class="text-xs text-gray-400 block">{{sleep.date}}</span><span class="text-sm font-bold text-white">{{sleep.bedtime}} - {{sleep.waketime}}</span><span class="text-xs text-blue-300 ml-2">({{sleep.duration}} sa)</span></div>
+                        <div class="flex items-center gap-2">
+                            @if(sleep.xpEarned > 0) {
+                            <span class="text-amber-400 text-xs font-bold">+{{sleep.xpEarned}} XP</span>
+                            }
+                            <button (click)="delDoc('sleepHistory', sleep.id)" class="text-xs text-red-400">Sil</button>
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        @if(activeView() === 'store-view') {
+        <div class="space-y-5">
+            <div class="glass-card p-4 rounded-2xl bg-gradient-to-br from-amber-900/50 to-slate-900 border border-amber-500/20">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center gap-2"><span class="text-2xl">🛒</span>
+                        <h3 class="text-xl font-bold text-white">Ödül Mağazası</h3>
+                    </div>
+                    <div class="text-amber-400 font-bold bg-amber-400/10 px-3 py-1 rounded-full text-sm"><span>{{ userXP }}</span> XP</div>
+                </div>
+                <div class="flex justify-end mb-4"><button (click)="openModal('tpl-add-reward')" class="text-xs bg-slate-700 text-white px-3 py-1.5 rounded-lg border border-white/10">+ Ödül Ekle</button></div>
+                <div class="grid grid-cols-1 gap-3">
+                    @for(reward of store().rewards; track reward.id) {
+                    <div class="bg-slate-800 p-3 rounded-xl border border-white/5 flex justify-between items-center"><span class="text-sm font-bold text-white">{{reward.name}}</span><button (click)="buyReward(reward.id, reward.cost)" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-500 transition flex items-center gap-1"><span>{{reward.cost}} XP</span> 🛒</button></div>
+                    }
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl">
+                <h3 class="text-sm font-bold text-gray-400 mb-3 border-b border-gray-700 pb-2">Harcama Geçmişi</h3>
+                <div class="space-y-2 text-sm text-gray-400">
+                    @for(h of sortedRewardHistory; track h.id) {
+                    @let r = getRewardById(h.rewardId);
+                    <div class="flex justify-between py-1 border-b border-white/5"><span>{{ r?.name || 'Bilinmeyen' }}</span><span class="text-red-400">-{{h.cost}} XP</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        @if(activeView() === 'global-calendar-view') {
+        <div class="space-y-4">
+            <div class="glass-card p-4 rounded-2xl">
+                <div class="flex justify-between items-center mb-4">
+                    <button (click)="prevMonth()" class="p-2 rounded-full hover:bg-slate-700">&lt;</button>
+                    <h2 class="font-bold text-lg capitalize">{{ calendarDisplayDate().toLocaleString('tr-TR', { month: 'long', year: 'numeric' }) }}</h2>
+                    <button (click)="nextMonth()" class="p-2 rounded-full hover:bg-slate-700">&gt;</button>
+                </div>
+                <div class="grid grid-cols-7 gap-1 text-center text-xs text-gray-400 mb-2">
+                    @for(day of ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']; track day) {
+                    <div>{{day}}</div>
+                    }
+                </div>
+                <div class="grid grid-cols-7 gap-1">
+                    @for(day of calendarDaysWithData(); track day.date) {
+                    <button (click)="selectDate(day.dateStr)" [class.text-gray-600]="!day.isCurrentMonth" [class.active]="day.isToday" [class.selected]="day.dateStr === selectedCalendarDate()" [class.has-data]="day.hasData" class="calendar-day">
+                        <span>{{day.date.getDate()}}</span>
+                    </button>
+                    }
+                </div>
+            </div>
+            <div class="glass-card p-4 rounded-2xl">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-md font-bold text-white">Etkinlikler - {{ selectedCalendarDate() | slice:8:10 }}/{{ selectedCalendarDate() | slice:5:7 }}</h3>
+                    <button (click)="openModal('tpl-add-event')" class="bg-blue-600 text-white w-8 h-8 rounded-full text-xl font-bold shadow-lg shadow-blue-600/30">+</button>
+                </div>
+                <div class="mt-4 space-y-2">
+                    @for(event of eventsForSelectedDate; track event.id) {
+                    <div class="bg-slate-900/50 p-3 rounded-lg border-l-4 border-blue-400 flex justify-between items-center">
+                        <div>
+                            <p class="font-bold text-sm">{{ event.name }}</p>
+                            <p class="text-xs text-gray-400">{{ event.time }}</p>
+                        </div>
+                        <button (click)="delDoc('tasks', event.id)" class="text-xs text-red-500">Sil</button>
+                    </div>
+                    } @empty {
+                    <p class="text-sm text-gray-500 text-center py-4">Seçili güne ait etkinlik yok.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+        @if(activeView() === 'archive-view') {
+        <div class="space-y-6">
+            <div>
+                <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-emerald-500 pl-3">Tamamlanan Yapılacaklar</h2>
+                <div class="space-y-2">
+                    @for(todo of completedTodos; track todo.id) {
+                    <div class="glass-card p-3 rounded-lg flex justify-between items-center opacity-70"><span class="text-sm line-through">{{todo.name}}</span><button (click)="delDoc('todos', todo.id)" class="text-xs text-red-500">Kalıcı Sil</button></div>
+                    } @empty {
+                    <p class="text-sm text-gray-500">Arşiv boş.</p>
+                    }
+                </div>
+            </div>
+            <div>
+                <h2 class="text-xl font-bold text-white mb-4 border-l-4 border-pink-500 pl-3">Tamamlanan Görevler</h2>
+                <div class="space-y-2">
+                    @for(task of completedTasks; track task.id) {
+                    <div class="glass-card p-3 rounded-lg flex justify-between items-center opacity-70"><span class="text-sm line-through">{{task.name}}</span><button (click)="delDoc('tasks', task.id)" class="text-xs text-red-500">Kalıcı Sil</button></div>
+                    } @empty {
+                    <p class="text-sm text-gray-500">Arşiv boş.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        }
+
+    </main>
+
+    @if (isModalOpen()) {
+    <div (click)="closeModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div (click)="$event.stopPropagation()" class="w-full max-w-md bg-slate-800 rounded-t-2xl sm:rounded-2xl p-6 border-t sm:border border-gray-700 shadow-2xl modal-content">
+            @switch (activeModalTemplate()) {
+            @case ('tpl-add-todo') {
+            <h3 class="text-lg font-bold text-white mb-4">Yeni Yapılacak</h3>
+            <form (submit)="handleAddTodo($event)" class="space-y-4"><input type="text" name="name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Ne yapılacak?" required>
+                <div class="flex justify-end gap-3"><button type="button" (click)="closeModal()" class="text-gray-400">İptal</button><button type="submit" class="bg-emerald-600 text-white px-4 py-2 rounded-lg">Ekle</button></div>
+            </form>
+            }
+            @case ('tpl-add-task') {
+            <h3 class="text-lg font-bold text-white mb-4">Yeni Görev</h3>
+            <form (submit)="handleAddTask($event)" class="space-y-4"><input type="text" name="name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Görev Adı" required>
+                <div class="grid grid-cols-2 gap-3"><input type="date" name="start" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" required><input type="date" name="end" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" required></div>
+                <div class="flex justify-end gap-3"><button type="button" (click)="closeModal()" class="text-gray-400">İptal</button><button type="submit" class="bg-pink-600 text-white px-4 py-2 rounded-lg">Kaydet</button></div>
+            </form>
+            }
+            @case ('tpl-add-routine') {
+            <h3 class="text-lg font-bold text-white mb-4">Rutin Ekle</h3>
+            <form (submit)="handleAddRoutine($event)" class="space-y-4"><input type="text" name="name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Rutin Adı" required>
+                <div class="flex items-center gap-2 mb-2"><input type="checkbox" id="routine-is-daily" name="isDaily" #isDailyCheckbox (change)="daySelect.disabled = isDailyCheckbox.checked; timeInput.disabled = isDailyCheckbox.checked; isDailyCheckbox.checked ? (timeInput.value='') : ''" class="w-4 h-4 rounded border-gray-600 bg-slate-800 text-blue-600"><label for="routine-is-daily" class="text-sm text-gray-300">Her Gün (Sabit Rutin)</label></div>
+                <div class="grid grid-cols-2 gap-3"><select name="day" #daySelect class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-white disabled:opacity-50 disabled:bg-slate-800 disabled:text-gray-500">
+                        <option value="monday">Pzt</option>
+                        <option value="tuesday">Sal</option>
+                        <option value="wednesday">Çar</option>
+                        <option value="thursday">Per</option>
+                        <option value="friday">Cum</option>
+                        <option value="saturday">Cmt</option>
+                        <option value="sunday">Paz</option>
+                    </select><input type="time" name="time" #timeInput class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-white disabled:opacity-50 disabled:bg-slate-800"></div>
+                <p class="text-[10px] text-gray-500">*Saat girmezseniz "Esnek" olarak kaydedilir.</p>
+                <div class="flex justify-end gap-3"><button type="button" (click)="closeModal()" class="text-gray-400">İptal</button><button type="submit" class="bg-purple-600 text-white px-4 py-2 rounded-lg">Ekle</button></div>
+            </form>
+            }
+            @case ('tpl-add-habit') {
+            <h3 class="text-lg font-bold text-white mb-4">Yeni Alışkanlık Ekle</h3>
+            <form (submit)="handleAddHabit($event)" class="space-y-4"><input type="text" name="name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Alışkanlık Adı" required><input type="number" name="xp" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Ödül XP Miktarı" required>
+                <div class="flex justify-end gap-3"><button type="button" (click)="closeModal()" class="text-gray-400">İptal</button><button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Oluştur</button></div>
+            </form>
+            }
+            @case ('tpl-add-reward') {
+            <h3 class="text-lg font-bold text-white mb-4">Yeni Ödül Ekle</h3>
+            <form (submit)="handleAddReward($event)" class="space-y-4"><input type="text" name="name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Ödül Adı" required><input type="number" name="cost" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Maliyet (XP)" required>
+                <div class="flex justify-end gap-3"><button type="button" (click)="closeModal()" class="text-gray-400">İptal</button><button type="submit" class="bg-amber-600 text-white px-4 py-2 rounded-lg">Oluştur</button></div>
+            </form>
+            }
+            @case('tpl-ios-install') {
+            <div class="text-center">
+                <h3 class="text-lg font-bold text-white mb-4">iOS Kurulumu</h3>
+                <p class="text-sm text-gray-300 mb-6">SİNAPPS'ı iPhone'una yüklemek için:</p>
+                <div class="space-y-4 text-left px-4">
+                    <div class="flex items-center gap-3"><span class="text-2xl">1️⃣</span><span class="text-sm text-gray-400">Tarayıcının altındaki <strong class="text-blue-400">Paylaş</strong> butonuna bas.</span></div>
+                    <div class="flex items-center gap-3"><span class="text-2xl">2️⃣</span><span class="text-sm text-gray-400">Açılan menüde aşağı in ve <strong class="text-white">"Ana Ekrana Ekle"</strong> seçeneğine tıkla.</span></div>
+                    <div class="flex items-center gap-3"><span class="text-2xl">3️⃣</span><span class="text-sm text-gray-400">Sağ üstteki <strong class="text-blue-400">Ekle</strong> butonuna bas.</span></div>
+                </div><button (click)="closeModal()" class="mt-8 w-full bg-slate-700 text-white py-3 rounded-xl font-bold">Anladım</button>
+            </div>
+            }
+            @case('tpl-add-event') {
+            <h3 class="text-lg font-bold text-white mb-4">Yeni Etkinlik</h3>
+            <form (submit)="handleAddEvent($event)" class="space-y-4"><input name="name" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" placeholder="Etkinlik Adı" required>
+                <div class="grid grid-cols-2 gap-3"><input type="date" name="date" [value]="selectedCalendarDate()" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" required><input type="time" name="time" class="bg-slate-900 border border-slate-700 rounded-xl p-3 text-white" required></div>
+                <div class="flex justify-end gap-3"><button type="button" (click)="closeModal()" class="text-gray-400">İptal</button><button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg">Kaydet</button></div>
+            </form>
+            }
+            }
+        </div>
+    </div>
+    }
+</div>
